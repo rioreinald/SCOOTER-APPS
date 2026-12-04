@@ -7,5 +7,5 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-    event.respondWith(fetch(event.request).catch(() => new Response("Offline - Periksa koneksi internet Anda")));
+    event.respondWith(fetch(event.request).catch(() => new Response("Offline")));
 });

@@ -10,7 +10,7 @@
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body {
-            background: linear-gradient(135deg, #181824 0%, #252538 100%);
+            background: linear-gradient(135deg, #1e1e2e 0%, #2a2a40 100%);
             color: white;
             min-height: 100vh;
             display: flex;
@@ -24,15 +24,16 @@
             justify-content: space-between;
             align-items: center;
             padding: 12px 20px;
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 600;
             background: rgba(0, 0, 0, 0.25);
         }
         .brand-header {
             display: flex;
             align-items: center;
+            justify-content: center;
             gap: 10px;
-            padding: 16px 20px 4px;
+            padding: 18px 20px 5px;
         }
         .brand-header img {
             width: 36px;
@@ -41,17 +42,17 @@
             object-fit: cover;
             background: white;
         }
-        .brand-header h1 {
+        .brand-header span {
             font-size: 18px;
-            letter-spacing: 1px;
             font-weight: 700;
+            letter-spacing: 2px;
         }
         /* Grid Menu Utama */
         .app-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 20px 12px;
-            padding: 20px 16px;
+            padding: 20px;
             flex-grow: 1;
             align-content: start;
         }
@@ -63,35 +64,33 @@
             color: white;
             position: relative;
             cursor: pointer;
-            transition: transform 0.12s;
+            transition: transform 0.1s;
         }
         .app-item:active { transform: scale(0.92); }
         .app-icon {
-            width: 58px;
-            height: 58px;
+            width: 60px;
+            height: 60px;
             border-radius: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 26px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.35);
-            margin-bottom: 7px;
+            font-size: 28px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+            margin-bottom: 6px;
         }
         .app-name {
-            font-size: 11.5px;
+            font-size: 12px;
             text-align: center;
-            line-height: 1.2;
-            max-width: 74px;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
+            white-space: nowrap;
             overflow: hidden;
+            text-overflow: ellipsis;
+            width: 74px;
         }
         /* Tombol Hapus saat Mode Admin */
         .delete-badge {
             display: none;
             position: absolute;
-            top: -6px;
+            top: -5px;
             right: 4px;
             background: #ff4757;
             color: white;
@@ -105,18 +104,17 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.5);
             z-index: 5;
         }
-        body.admin-mode .delete-badge { display: flex; align-items: center; justify-content: center; }
+        body.admin-mode .delete-badge { display: block; }
 
         /* Dock Bawah */
         .dock {
             background: rgba(255, 255, 255, 0.12);
-            backdrop-filter: blur(12px);
-            margin: 14px;
-            padding: 10px 14px;
+            backdrop-filter: blur(10px);
+            margin: 15px;
+            padding: 10px;
             border-radius: 24px;
             display: flex;
             justify-content: space-around;
-            align-items: center;
         }
         .dock-btn {
             background: none;
@@ -126,37 +124,30 @@
             cursor: pointer;
             padding: 8px 12px;
             border-radius: 14px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2px;
-        }
-        .dock-btn span {
-            font-size: 10px;
-            color: #ddd;
         }
         .dock-btn:active { background: rgba(255,255,255,0.15); }
 
         /* In-App Browser View (Tab yang Sama) */
-        #webViewer {
+        .webview-container {
             display: none;
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: #181824;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #1e1e2e;
             z-index: 900;
             flex-direction: column;
         }
-        #webViewer.active { display: flex; }
-        .viewer-bar {
+        .webview-container.active { display: flex; }
+        .webview-topbar {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: #1e1e2e;
+            background: #181825;
             padding: 10px 14px;
-            border-bottom: 1px solid #333;
-            gap: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            gap: 10px;
         }
-        .viewer-title {
+        .webview-title {
             font-size: 14px;
             font-weight: 600;
             white-space: nowrap;
@@ -165,48 +156,26 @@
             flex: 1;
             text-align: center;
         }
-        .viewer-btn {
-            background: rgba(255,255,255,0.1);
+        .nav-action-btn {
+            background: rgba(255,255,255,0.12);
             border: none;
             color: white;
-            padding: 6px 10px;
-            border-radius: 8px;
+            padding: 7px 12px;
+            border-radius: 10px;
             font-size: 13px;
+            font-weight: 600;
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
         }
-        .viewer-btn:active { background: rgba(255,255,255,0.25); }
+        .nav-action-btn:active { background: rgba(255,255,255,0.25); }
         #appFrame {
             width: 100%;
             flex-grow: 1;
             border: none;
             background: white;
         }
-
-        /* Floating Controls saat buka link */
-        .floating-controls {
-            position: fixed;
-            bottom: 18px;
-            right: 16px;
-            display: flex;
-            gap: 8px;
-            z-index: 950;
-        }
-        .float-btn {
-            background: rgba(30, 30, 46, 0.9);
-            color: white;
-            border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 50px;
-            padding: 10px 14px;
-            font-size: 13px;
-            font-weight: 600;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.45);
-            cursor: pointer;
-            backdrop-filter: blur(6px);
-        }
-        .float-btn:active { transform: scale(0.95); }
 
         /* Modal Popup */
         .modal {
@@ -221,14 +190,14 @@
         }
         .modal.active { display: flex; }
         .modal-content {
-            background: #252538;
-            padding: 22px;
+            background: #2a2a40;
+            padding: 24px;
             border-radius: 20px;
             width: 100%;
             max-width: 350px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.5);
         }
-        .modal h3 { margin-bottom: 14px; font-size: 17px; }
+        .modal h3 { margin-bottom: 15px; font-size: 18px; }
         .form-group { margin-bottom: 12px; }
         .form-group label { display: block; font-size: 12px; margin-bottom: 4px; color: #ccc; }
         .form-group input {
@@ -236,11 +205,11 @@
             padding: 10px;
             border-radius: 10px;
             border: 1px solid #444;
-            background: #181824;
+            background: #1e1e2e;
             color: white;
             font-size: 14px;
         }
-        .btn-group { display: flex; gap: 10px; margin-top: 16px; }
+        .btn-group { display: flex; gap: 10px; margin-top: 18px; }
         .btn {
             flex: 1;
             padding: 10px;
@@ -251,13 +220,13 @@
             font-size: 13px;
         }
         .btn-primary { background: #3742fa; color: white; }
+        .btn-warning { background: #ffa502; color: #1e1e2e; }
         .btn-danger { background: #ff4757; color: white; }
         .btn-secondary { background: #57606f; color: white; }
-        .btn-warning { background: #ffa502; color: #181824; }
         .admin-banner {
             display: none;
             background: #ffa502;
-            color: #181824;
+            color: #1e1e2e;
             text-align: center;
             font-size: 12px;
             font-weight: bold;
@@ -268,18 +237,18 @@
 </head>
 <body>
 
-    <div class="admin-banner">MODE ADMIN AKTIF • Kelola Menu SCOOTER</div>
+    <div class="admin-banner">MODE ADMIN AKTIF (Tambah / Hapus Menu)</div>
 
     <!-- Status Bar -->
     <div class="status-bar">
-        <span id="clock">08:00</span>
-        <span>SCOOTER OPS • 5G</span>
+        <span id="clock">12:00</span>
+        <span>SCOOTER OS</span>
     </div>
 
     <!-- Header Logo -->
     <div class="brand-header">
         <img src="icon-192.png" alt="SCOOTER">
-        <h1>SCOOTER</h1>
+        <span>SCOOTER</span>
     </div>
 
     <!-- Grid Menu Utama -->
@@ -287,32 +256,28 @@
 
     <!-- Dock Menu Bawah -->
     <div class="dock">
-        <button class="dock-btn" onclick="triggerNotification()">🔔<span>Notif</span></button>
-        <button class="dock-btn" onclick="location.reload()">🔄<span>Refresh</span></button>
-        <button class="dock-btn" id="btnAddMenu" onclick="openAddModal()" style="display:none;">➕<span>Tambah</span></button>
-        <button class="dock-btn" id="btnInstall" style="display:none;">📲<span>Install</span></button>
-        <button class="dock-btn" onclick="handleAdminClick()">⚙️<span>Admin</span></button>
+        <button class="dock-btn" onclick="triggerNotification()" title="Notifikasi">🔔</button>
+        <button class="dock-btn" onclick="location.reload()" title="Refresh Halaman">🔄</button>
+        <button class="dock-btn" id="btnAddMenu" onclick="openAddModal()" style="display:none;" title="Tambah Link">➕</button>
+        <button class="dock-btn" id="btnInstall" style="display:none;" title="Install Aplikasi">📲</button>
+        <button class="dock-btn" onclick="handleAdminClick()" title="Pengaturan Admin">⚙️</button>
     </div>
 
-    <!-- In-App Viewer (Tab yang Sama) -->
-    <div id="webViewer">
-        <div class="viewer-bar">
-            <button class="viewer-btn" onclick="closeWebViewer()">🏠 Menu</button>
-            <div class="viewer-title" id="viewerTitle">Memuat...</div>
-            <button class="viewer-btn" onclick="refreshWebViewer()">🔄</button>
-            <button class="viewer-btn" id="externalLinkBtn" onclick="openExternal()">↗️</button>
+    <!-- Tampilan Halaman Internal (Buka di Tab yang Sama) -->
+    <div class="webview-container" id="webviewContainer">
+        <div class="webview-topbar">
+            <button class="nav-action-btn" onclick="closeWebview()">🏠 Menu</button>
+            <div class="webview-title" id="webviewTitle">Memuat...</div>
+            <button class="nav-action-btn" onclick="refreshWebview()" title="Refresh Tab">🔄</button>
+            <button class="nav-action-btn" onclick="openExternal()" title="Buka di Browser Luar">↗️</button>
         </div>
-        <iframe id="appFrame" src="" allow="camera; microphone; geolocation; clipboard-read; clipboard-write"></iframe>
-        <div class="floating-controls">
-            <button class="float-btn" onclick="refreshWebViewer()">🔄 Refresh</button>
-            <button class="float-btn" onclick="closeWebViewer()">🏠 Menu</button>
-        </div>
+        <iframe id="appFrame" allow="camera; microphone; geolocation; clipboard-read; clipboard-write"></iframe>
     </div>
 
     <!-- Modal Login Admin -->
     <div class="modal" id="loginModal">
         <div class="modal-content">
-            <h3>Login Admin SCOOTER</h3>
+            <h3>Login Admin</h3>
             <div class="form-group">
                 <label>Username</label>
                 <input type="text" id="username" placeholder="Masukkan username">
@@ -334,19 +299,19 @@
             <h3>Tambah Menu Baru</h3>
             <div class="form-group">
                 <label>Nama Menu</label>
-                <input type="text" id="linkName" placeholder="Contoh: Laporan Harian">
+                <input type="text" id="linkName" placeholder="Contoh: Kasir">
             </div>
             <div class="form-group">
                 <label>URL / Link</label>
                 <input type="url" id="linkUrl" placeholder="https://...">
             </div>
             <div class="form-group">
-                <label>Ikon (Emoji)</label>
-                <input type="text" id="linkIcon" placeholder="Contoh: 📋, 📸, ☕" maxlength="2">
+                <label>Pilih Ikon (Emoji)</label>
+                <input type="text" id="linkIcon" placeholder="Contoh: 📋, ☕, 🛒" maxlength="2">
             </div>
             <div class="form-group">
                 <label>Warna Latar Ikon</label>
-                <input type="color" id="linkColor" value="#e67e22">
+                <input type="color" id="linkColor" value="#3742fa">
             </div>
             <div class="btn-group">
                 <button class="btn btn-secondary" onclick="closeModal('addModal')">Batal</button>
@@ -364,7 +329,7 @@
                 <input type="text" id="customNotifText" placeholder="Tulis pesan notifikasi...">
                 <button class="btn btn-primary" style="width:100%; margin-top:8px;" onclick="sendCustomNotif()">Kirim Notifikasi</button>
             </div>
-            <hr style="border-color:#444; margin: 14px 0;">
+            <hr style="border-color:#444; margin: 15px 0;">
             <button class="btn btn-warning" style="width:100%; margin-bottom:10px;" onclick="resetDefaultApps()">Reset ke Menu Default SCOOTER</button>
             <div class="btn-group" style="margin-top:0;">
                 <button class="btn btn-secondary" onclick="closeModal('adminPanelModal')">Tutup</button>
@@ -379,16 +344,15 @@
         let isAdmin = false;
         let currentUrl = "";
 
-        // 4 Menu Default SCOOTER Operations
         const defaultApps = [
-            { name: "Rekap Telat", url: "https://rioreinald.github.io/REKAPITULASI-TELAT-SCOOTER-/", icon: "⏰", color: "#e74c3c" },
-            { name: "Absen Kamera", url: "https://rioreinald.github.io/camera-absen-scooter/", icon: "📸", color: "#2980b9" },
-            { name: "Ops Kitchen", url: "https://rioreinald.github.io/scooter/", icon: "🍳", color: "#d35400" },
-            { name: "Ops Bar", url: "https://rioreinald.github.io/operasional-bar/", icon: "☕", color: "#27ae60" }
+            { name: "Rekap Telat", url: "https://rioreinald.github.io/REKAPITULASI-TELAT-SCOOTER-/", icon: "⏰", color: "#e15f41" },
+            { name: "Absen Kamera", url: "https://rioreinald.github.io/camera-absen-scooter/", icon: "📸", color: "#3dc1d3" },
+            { name: "Ops Kitchen", url: "https://rioreinald.github.io/scooter/", icon: "🍳", color: "#f5cd79" },
+            { name: "Ops Bar", url: "https://rioreinald.github.io/operasional-bar/", icon: "☕", color: "#786fa6" }
         ];
 
-        // Versi storage baru (v2) agar default langsung ter-update
-        let apps = JSON.parse(localStorage.getItem('scooter_launcher_apps_v2')) || defaultApps;
+        const STORAGE_KEY = 'scooter_launcher_apps_v2';
+        let apps = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [...defaultApps];
 
         function renderApps() {
             const grid = document.getElementById('appGrid');
@@ -396,7 +360,7 @@
             apps.forEach((app, index) => {
                 const item = document.createElement('div');
                 item.className = 'app-item';
-                item.onclick = () => openInSameTab(app.name, app.url);
+                item.onclick = () => openInApp(app.name, app.url);
                 item.innerHTML = `
                     <button class="delete-badge" onclick="deleteApp(event, ${index})">✕</button>
                     <div class="app-icon" style="background: ${app.color};">${app.icon}</div>
@@ -406,21 +370,24 @@
             });
         }
 
-        // Buka link di tab yang sama (In-App Viewer)
-        function openInSameTab(name, url) {
+        function openInApp(name, url) {
             currentUrl = url;
-            document.getElementById('viewerTitle').innerText = name;
+            document.getElementById('webviewTitle').innerText = name;
             document.getElementById('appFrame').src = url;
-            document.getElementById('webViewer').classList.add('active');
+            document.getElementById('webviewContainer').classList.add('active');
+            history.pushState({ inApp: true }, name, "#app");
         }
 
-        function closeWebViewer() {
-            document.getElementById('webViewer').classList.remove('active');
-            document.getElementById('appFrame').src = "";
+        function closeWebview() {
+            document.getElementById('webviewContainer').classList.remove('active');
+            document.getElementById('appFrame').src = 'about:blank';
             currentUrl = "";
+            if (window.location.hash === "#app") {
+                history.back();
+            }
         }
 
-        function refreshWebViewer() {
+        function refreshWebview() {
             const frame = document.getElementById('appFrame');
             if (currentUrl) {
                 frame.src = currentUrl;
@@ -429,11 +396,18 @@
 
         function openExternal() {
             if (currentUrl) {
-                window.open(currentUrl, '_blank');
+                window.location.href = currentUrl;
             }
         }
 
-        // Sistem Admin
+        window.addEventListener('popstate', () => {
+            if (document.getElementById('webviewContainer').classList.contains('active')) {
+                document.getElementById('webviewContainer').classList.remove('active');
+                document.getElementById('appFrame').src = 'about:blank';
+                currentUrl = "";
+            }
+        });
+
         function handleAdminClick() {
             if (isAdmin) {
                 document.getElementById('adminPanelModal').classList.add('active');
@@ -443,15 +417,16 @@
         }
 
         function loginAdmin() {
-            const u = document.getElementById('username').value.trim();
-            const p = document.getElementById('password').value.trim();
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
             if (u === ADMIN_USER && p === ADMIN_PASS) {
                 isAdmin = true;
                 document.body.classList.add('admin-mode');
-                document.getElementById('btnAddMenu').style.display = 'flex';
+                document.getElementById('btnAddMenu').style.display = 'block';
                 closeModal('loginModal');
                 document.getElementById('username').value = '';
                 document.getElementById('password').value = '';
+                alert("Login berhasil! Mode Admin aktif.");
             } else {
                 alert("Username atau Password salah!");
             }
@@ -482,10 +457,10 @@
             }
 
             apps.push({ name, url, icon, color });
-            localStorage.setItem('scooter_launcher_apps_v2', JSON.stringify(apps));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
             renderApps();
             closeModal('addModal');
-
+            
             document.getElementById('linkName').value = '';
             document.getElementById('linkUrl').value = '';
             document.getElementById('linkIcon').value = '';
@@ -496,16 +471,16 @@
             if (!isAdmin) return;
             if (confirm(`Hapus menu "${apps[index].name}"?`)) {
                 apps.splice(index, 1);
-                localStorage.setItem('scooter_launcher_apps_v2', JSON.stringify(apps));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
                 renderApps();
             }
         }
 
         function resetDefaultApps() {
             if (!isAdmin) return;
-            if (confirm("Kembalikan daftar menu ke 4 menu default SCOOTER?")) {
+            if (confirm("Kembalikan daftar menu ke 4 link default SCOOTER?")) {
                 apps = [...defaultApps];
-                localStorage.setItem('scooter_launcher_apps_v2', JSON.stringify(apps));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
                 renderApps();
                 closeModal('adminPanelModal');
             }
@@ -515,24 +490,22 @@
             document.getElementById(id).classList.remove('active');
         }
 
-        // Fitur Notifikasi
         function requestNotifPermission() {
             if ("Notification" in window && Notification.permission !== "granted") {
                 Notification.requestPermission();
             }
         }
 
-        function triggerNotification(customMsg = "Halo Tim SCOOTER! Cek operasional hari ini.") {
+        function triggerNotification(customMsg = "Halo! Ini adalah notifikasi dari SCOOTER.") {
             if (!("Notification" in window)) {
                 alert("Browser ini tidak mendukung notifikasi.");
                 return;
             }
             if (Notification.permission === "granted") {
                 navigator.serviceWorker.ready.then(reg => {
-                    reg.showNotification("SCOOTER Operations", {
+                    reg.showNotification("SCOOTER", {
                         body: customMsg,
                         icon: "icon-192.png",
-                        badge: "icon-192.png",
                         vibrate: [200, 100, 200]
                     });
                 });
@@ -552,20 +525,17 @@
             }
         }
 
-        // Jam & Installer PWA
-        function updateClock() {
+        setInterval(() => {
             const now = new Date();
             document.getElementById('clock').innerText = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        }
-        setInterval(updateClock, 1000);
-        updateClock();
+        }, 1000);
 
         let deferredPrompt;
         const btnInstall = document.getElementById('btnInstall');
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            btnInstall.style.display = 'flex';
+            btnInstall.style.display = 'block';
         });
 
         btnInstall.addEventListener('click', () => {
@@ -579,7 +549,7 @@
         });
 
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js');
+            navigator.serviceWorker.register('sw.js').then(() => console.log('SW Registered'));
         }
 
         renderApps();
