@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#1e1e2e">
-    <title>SCOOTER App Launcher</title>
+    <title>SCOOTER Launcher</title>
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="icon-192.png">
     <link rel="apple-touch-icon" href="icon-192.png">
@@ -17,28 +17,31 @@
             display: flex;
             flex-direction: column;
             user-select: none;
+            overflow: hidden;
         }
         /* Status Bar ala Smartphone */
         .status-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 20px;
-            font-size: 14px;
+            padding: 10px 18px;
+            font-size: 13px;
             font-weight: 600;
-            background: rgba(0, 0, 0, 0.2);
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 20;
         }
-        .brand-header {
+        .brand-title {
+            letter-spacing: 2px;
+            font-weight: 800;
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        /* Container Utama */
+        #homeScreen {
             display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .brand-header img {
-            width: 24px;
-            height: 24px;
-            border-radius: 6px;
-            background: white;
-            object-fit: cover;
+            flex-direction: column;
+            flex-grow: 1;
+            overflow-y: auto;
         }
         /* Grid Menu Utama */
         .app-grid {
@@ -57,6 +60,7 @@
             color: white;
             position: relative;
             transition: transform 0.1s;
+            cursor: pointer;
         }
         .app-item:active { transform: scale(0.92); }
         .app-icon {
@@ -112,12 +116,94 @@
             background: none;
             border: none;
             color: white;
-            font-size: 24px;
+            font-size: 22px;
             cursor: pointer;
             padding: 8px;
             border-radius: 12px;
         }
         .dock-btn:active { background: rgba(255,255,255,0.1); }
+
+        /* Tampilan Browser Internal (Tab yang Sama) */
+        #browserScreen {
+            display: none;
+            flex-direction: column;
+            flex-grow: 1;
+            height: calc(100vh - 38px);
+            background: #ffffff;
+            position: relative;
+        }
+        #browserScreen.active {
+            display: flex;
+        }
+        .browser-bar {
+            background: #1e1e2e;
+            color: white;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .browser-title {
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex-grow: 1;
+            color: #dfe4ea;
+        }
+        .nav-controls {
+            display: flex;
+            gap: 8px;
+        }
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .nav-btn:active { background: rgba(255, 255, 255, 0.25); }
+        #appFrame {
+            width: 100%;
+            flex-grow: 1;
+            border: none;
+            background: white;
+        }
+        /* Tombol Melayang di Pojok Bawah saat di dalam Web */
+        .floating-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 18px;
+            display: flex;
+            gap: 10px;
+            z-index: 500;
+        }
+        .fab-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(30, 30, 46, 0.88);
+            backdrop-filter: blur(8px);
+            color: white;
+            font-size: 18px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,0.18);
+        }
+        .fab-btn:active { transform: scale(0.92); }
 
         /* Modal Popup */
         .modal {
@@ -181,22 +267,42 @@
 
     <!-- Status Bar -->
     <div class="status-bar">
-        <div class="brand-header">
-            <img src="icon-192.png" alt="Logo">
-            <span>SCOOTER</span>
-        </div>
         <span id="clock">12:00</span>
+        <span class="brand-title">SCOOTER</span>
+        <span>5G • 100% 🔋</span>
     </div>
 
-    <!-- Grid Menu Utama -->
-    <div class="app-grid" id="appGrid"></div>
+    <!-- Layar Menu Utama -->
+    <div id="homeScreen">
+        <div class="app-grid" id="appGrid"></div>
 
-    <!-- Dock Menu Bawah -->
-    <div class="dock">
-        <button class="dock-btn" onclick="triggerNotification()" title="Tes Notifikasi">🔔</button>
-        <button class="dock-btn" id="btnAddMenu" onclick="openAddModal()" style="display:none;" title="Tambah Link">➕</button>
-        <button class="dock-btn" id="btnInstall" style="display:none;" title="Install Aplikasi">📲</button>
-        <button class="dock-btn" onclick="handleAdminClick()" title="Pengaturan Admin">⚙️</button>
+        <!-- Dock Menu Bawah -->
+        <div class="dock">
+            <button class="dock-btn" onclick="refreshApp()" title="Refresh Aplikasi">🔄</button>
+            <button class="dock-btn" onclick="triggerNotification()" title="Tes Notifikasi">🔔</button>
+            <button class="dock-btn" id="btnAddMenu" onclick="openAddModal()" style="display:none;" title="Tambah Link">➕</button>
+            <button class="dock-btn" id="btnInstall" style="display:none;" title="Install Aplikasi">📲</button>
+            <button class="dock-btn" onclick="handleAdminClick()" title="Pengaturan Admin">⚙️</button>
+        </div>
+    </div>
+
+    <!-- Layar Web Internal (Terbuka di Tab yang Sama) -->
+    <div id="browserScreen">
+        <div class="browser-bar">
+            <button class="nav-btn" onclick="goHome()">🏠 Menu</button>
+            <span class="browser-title" id="currentSiteTitle">Memuat...</span>
+            <div class="nav-controls">
+                <button class="nav-btn" onclick="refreshTab()" title="Refresh Halaman">🔄</button>
+                <a class="nav-btn" id="externalFallback" href="#" target="_blank" title="Buka di Browser Eksternal" style="text-decoration:none;">↗️</a>
+            </div>
+        </div>
+        <iframe id="appFrame" src="about:blank" allow="geolocation; microphone; camera; fullscreen"></iframe>
+        
+        <!-- Tombol Melayang (Floating Action Buttons) -->
+        <div class="floating-controls">
+            <button class="fab-btn" onclick="refreshTab()" title="Refresh Tab">🔄</button>
+            <button class="fab-btn" onclick="goHome()" title="Kembali ke Menu">🏠</button>
+        </div>
     </div>
 
     <!-- Modal Login Admin -->
@@ -224,19 +330,19 @@
             <h3>Tambah Menu Baru</h3>
             <div class="form-group">
                 <label>Nama Menu</label>
-                <input type="text" id="linkName" placeholder="Contoh: YouTube">
+                <input type="text" id="linkName" placeholder="Contoh: Wikipedia">
             </div>
             <div class="form-group">
                 <label>URL / Link</label>
-                <input type="url" id="linkUrl" placeholder="https://youtube.com">
+                <input type="url" id="linkUrl" placeholder="https://id.wikipedia.org">
             </div>
             <div class="form-group">
                 <label>Pilih Ikon (Emoji)</label>
-                <input type="text" id="linkIcon" placeholder="Contoh: ▶️, 🌐, 🛒" maxlength="2">
+                <input type="text" id="linkIcon" placeholder="Contoh: 🌐, 🛒, 📰" maxlength="2">
             </div>
             <div class="form-group">
                 <label>Warna Latar Ikon</label>
-                <input type="color" id="linkColor" value="#ff4757">
+                <input type="color" id="linkColor" value="#3742fa">
             </div>
             <div class="btn-group">
                 <button class="btn btn-secondary" onclick="closeModal('addModal')">Batal</button>
@@ -266,12 +372,13 @@
         const ADMIN_USER = "adv160";
         const ADMIN_PASS = "palkon99";
         let isAdmin = false;
+        let currentUrl = "";
 
         const defaultApps = [
-            { name: "Google", url: "https://google.com", icon: "🔍", color: "#4285F4" },
-            { name: "YouTube", url: "https://youtube.com", icon: "▶️", color: "#FF0000" },
-            { name: "WhatsApp", url: "https://wa.me", icon: "💬", color: "#25D366" },
-            { name: "Maps", url: "https://maps.google.com", icon: "📍", color: "#34A853" }
+            { name: "Wikipedia", url: "https://id.m.wikipedia.org", icon: "📚", color: "#57606f" },
+            { name: "Detik", url: "https://m.detik.com", icon: "📰", color: "#2f3542" },
+            { name: "Kompas", url: "https://m.kompas.com", icon: "🌐", color: "#1e90ff" },
+            { name: "Maps", url: "https://www.openstreetmap.org", icon: "📍", color: "#2ed573" }
         ];
 
         let apps = JSON.parse(localStorage.getItem('scooter_launcher_apps')) || defaultApps;
@@ -282,17 +389,45 @@
             apps.forEach((app, index) => {
                 const item = document.createElement('div');
                 item.className = 'app-item';
+                item.onclick = () => openInSameTab(app.name, app.url);
                 item.innerHTML = `
                     <button class="delete-badge" onclick="deleteApp(event, ${index})">✕</button>
-                    <a href="${app.url}" target="_blank" class="app-item">
-                        <div class="app-icon" style="background: ${app.color};">${app.icon}</div>
-                        <span class="app-name">${app.name}</span>
-                    </a>
+                    <div class="app-icon" style="background: ${app.color};">${app.icon}</div>
+                    <span class="app-name">${app.name}</span>
                 `;
                 grid.appendChild(item);
             });
         }
 
+        // --- NAVIGASI TAB INTERNAL ---
+        function openInSameTab(name, url) {
+            currentUrl = url;
+            document.getElementById('homeScreen').style.display = 'none';
+            document.getElementById('browserScreen').classList.add('active');
+            document.getElementById('currentSiteTitle').innerText = name;
+            document.getElementById('externalFallback').href = url;
+            document.getElementById('appFrame').src = url;
+        }
+
+        function goHome() {
+            document.getElementById('browserScreen').classList.remove('active');
+            document.getElementById('homeScreen').style.display = 'flex';
+            document.getElementById('appFrame').src = 'about:blank';
+            currentUrl = "";
+        }
+
+        function refreshTab() {
+            const frame = document.getElementById('appFrame');
+            if (currentUrl) {
+                frame.src = currentUrl;
+            }
+        }
+
+        function refreshApp() {
+            location.reload();
+        }
+
+        // --- SISTEM ADMIN ---
         function handleAdminClick() {
             if (isAdmin) {
                 document.getElementById('adminPanelModal').classList.add('active');
@@ -365,13 +500,14 @@
             document.getElementById(id).classList.remove('active');
         }
 
+        // --- NOTIFIKASI ---
         function requestNotifPermission() {
             if ("Notification" in window && Notification.permission !== "granted") {
                 Notification.requestPermission();
             }
         }
 
-        function triggerNotification(customMsg = "Halo! Ini adalah notifikasi dari aplikasi SCOOTER.") {
+        function triggerNotification(customMsg = "Halo dari SCOOTER! Ini adalah notifikasi aplikasi Anda.") {
             if (!("Notification" in window)) {
                 alert("Browser ini tidak mendukung notifikasi.");
                 return;
@@ -381,6 +517,7 @@
                     reg.showNotification("SCOOTER", {
                         body: customMsg,
                         icon: "icon-192.png",
+                        badge: "icon-192.png",
                         vibrate: [200, 100, 200]
                     });
                 });
@@ -400,6 +537,7 @@
             }
         }
 
+        // --- JAM & PWA ---
         setInterval(() => {
             const now = new Date();
             document.getElementById('clock').innerText = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
